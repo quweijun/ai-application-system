@@ -11,7 +11,7 @@ MODEL_CONFIGS = {
         "dtype": "float16"
     },
     "qwen_7b": {
-        "name": "Qwen/Qwen2-7不B-Instruct", #Qwen/Qwen2-7B-Instruct改为1.5B
+        "name": "Qwen/Qwen2-7B-Instruct", #Qwen/Qwen2-7B-Instruct改为1.5B
         "type": "causal_lm",
         "context_length": 8192,
         "dtype": "float16"

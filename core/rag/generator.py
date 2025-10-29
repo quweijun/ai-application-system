@@ -5,7 +5,7 @@ import torch
 class RAGGenerator:
     """RAG生成器"""
     
-    def __init__(self, model_name: str = "Qwen/Qwen2-7B-Instruct"):
+    def __init__(self, model_name: str = "Qwen/Qwen2-1.5B-Instruct"):
         self.tokenizer = AutoTokenizer.from_pretrained(model_name, trust_remote_code=True)
         self.model = AutoModelForCausalLM.from_pretrained(
             model_name,
@@ -34,17 +34,37 @@ class RAGGenerator:
 请给出详细、准确的回答:"""
         
         # 生成回答
-        inputs = self.tokenizer(prompt, return_tensors="pt", truncation=True, max_length=4096)
+        # inputs = self.tokenizer(prompt, return_tensors="pt", truncation=True, max_length=4096)
         
+        # with torch.no_grad():
+        #     outputs = self.model.generate(
+        #         **inputs,
+        #         max_length=max_length,
+        #         temperature=0.7,
+        #         do_sample=True,
+        #         pad_token_id=self.tokenizer.eos_token_id
+        #     )
+        # 1. 将输入编码为 tensor
+        inputs = self.tokenizer(
+            prompt,
+            return_tensors="pt",
+            truncation=True,
+            max_length=4096
+        )
+        # 2. 将输入移动到模型所在设备（兼容 device_map="auto"）
+        # input从tokenizer获取，默认在CPU上，现在移动到GPU设备上，负责会报错提示inputs和模型不在统一设备
+        device = self.model.device
+        inputs = {k: v.to(device) for k, v in inputs.items()}
+
+        # 3. 禁用梯度计算，提高推理速度
         with torch.no_grad():
-            outputs = self.model.generate(
-                **inputs,
-                max_length=max_length,
-                temperature=0.7,
-                do_sample=True,
-                pad_token_id=self.tokenizer.eos_token_id
-            )
-        
+          outputs = self.model.generate(
+            **inputs,
+            max_length=max_length,
+            temperature=0.7,
+            do_sample=True,
+            pad_token_id=self.tokenizer.eos_token_id
+        )
         response = self.tokenizer.decode(outputs[0], skip_special_tokens=True)
         
         # 提取生成的回答部分
