@@ -4,8 +4,14 @@
 
 # 模型配置
 MODEL_CONFIGS = {
+    "qwen_1.5b": {
+        "name": "Qwen/Qwen2-1.5B-Instruct", #Qwen/Qwen2-7B-Instruct改为1.5B
+        "type": "causal_lm",
+        "context_length": 8192,
+        "dtype": "float16"
+    },
     "qwen_7b": {
-        "name": "Qwen/Qwen2-7B-Instruct",
+        "name": "Qwen/Qwen2-7不B-Instruct", #Qwen/Qwen2-7B-Instruct改为1.5B
         "type": "causal_lm",
         "context_length": 8192,
         "dtype": "float16"
@@ -38,9 +44,9 @@ RAG_CONFIG = {
     "search_type": "hybrid"
 }
 
-def get_model_config(model_key: str = "qwen_7b"):
+def get_model_config(model_key: str = "qwen_1.5b"): #7b模型改为1.5b
     """获取模型配置"""
-    return MODEL_CONFIGS.get(model_key, MODEL_CONFIGS["qwen_7b"])
+    return MODEL_CONFIGS.get(model_key, MODEL_CONFIGS["qwen_1.5b"])
 
 def get_embedding_config():
     """获取嵌入配置"""

@@ -1,6 +1,7 @@
 from typing import List, Dict, Any
 from sentence_transformers import SentenceTransformer
 import numpy as np
+import hashlib
 
 class HybridRetriever:
     """混合检索器：结合语义搜索和关键词搜索"""
